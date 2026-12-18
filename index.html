@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запись в клинику</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F1F0; --card:#FFFFFF; --ink:#241817; --muted:#76635F; --line:#E8DEDC;
+  --accent:#C8352F; --accent-soft:#FBE8E6; --warn:#8C1D18;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 0 16px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+.brand-name{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand-sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.progress{display:flex;gap:6px;margin-bottom:18px}
+.progress i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .2s}
+.progress i.on{background:var(--accent)}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.back{border:0;background:var(--accent-soft);color:var(--accent);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.back[hidden]{display:none}
+h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent);background:#FEF7F6}
+.opt .t{font-weight:600}
+.opt .s{color:var(--muted);font-size:13px}
+.opt .grow{flex:1;min-width:0}
+.price{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.chev{color:var(--muted);flex:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -4px 14px;padding-left:4px;scroll-snap-type:x proximity}
+.day{flex:none;width:56px;padding:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:center;scroll-snap-align:start}
+.day .w{display:block;font-size:12px;color:var(--muted);text-transform:uppercase}
+.day .n{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.day[aria-pressed="true"] .w{color:#F9D5D2}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500;font-variant-numeric:tabular-nums}
+.slot:hover:not(:disabled){border-color:var(--accent)}
+.slot[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.slot:disabled{color:#B5A5A2;background:#F6F1F0;text-decoration:line-through;cursor:not-allowed}
+.empty{color:var(--muted);padding:16px 0}
+.legend{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:12px 0 0}
+.summary{background:var(--accent-soft);border-radius:14px;padding:14px;margin-top:16px;display:grid;gap:2px}
+.summary b{font-weight:600}
+.summary span{color:var(--muted);font-size:14px}
+.fields{display:grid;gap:10px;margin-top:14px}
+.fields label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.fields input{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);font-size:16px}
+.fields input[aria-invalid="true"]{border-color:var(--warn)}
+.err{color:var(--warn);font-size:13px;min-height:18px;margin:6px 0 0}
+.cta{width:100%;margin-top:10px;border:0;background:var(--accent);color:#fff;font-weight:600;padding:14px;border-radius:14px}
+.cta:hover{background:#A82A25}
+.cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.done{text-align:center}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--accent);margin:8px auto 14px;display:grid;place-items:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.recap{text-align:left;border:1px solid var(--line);border-radius:14px;margin:18px 0 4px;overflow:hidden}
+.recap div{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid var(--line)}
+.recap div:first-child{border-top:0}
+.recap dt{color:var(--muted);font-size:14px}
+.recap dd{margin:0;font-weight:600;text-align:right}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:14px}
+@media (max-width:380px){.slots{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div><div class="brand-name">Клиника «Алатау»</div><div class="brand-sub">Онлайн-запись · Астана</div></div>
+  </div>
+  <section class="card" id="app" aria-live="polite"></section>
+  <p class="note">Демо-данные: услуги, врачи и свободное время вымышлены.</p>
+</main>
+
+<script>
+const SERVICES=[
+  {id:'ther',name:'Приём терапевта',min:30,price:8000},
+  {id:'card',name:'Консультация кардиолога',min:40,price:12000},
+  {id:'derm',name:'Приём дерматолога',min:30,price:10000},
+  {id:'peds',name:'Приём педиатра',min:30,price:8000},
+  {id:'uzi',name:'УЗИ брюшной полости',min:25,price:9000},
+  {id:'dent',name:'Осмотр стоматолога',min:40,price:7000}
+];
+const DOCTORS=[
+  {id:'d1',name:'Айгерим Сейтказиева',role:'Терапевт',exp:12,sv:['ther']},
+  {id:'d2',name:'Сергей Лебедев',role:'Терапевт',exp:18,sv:['ther']},
+  {id:'d3',name:'Данияр Ахметов',role:'Кардиолог',exp:15,sv:['card']},
+  {id:'d4',name:'Ербол Садыков',role:'Кардиолог, УЗИ',exp:20,sv:['card','uzi']},
+  {id:'d5',name:'Мадина Омарова',role:'Дерматолог',exp:9,sv:['derm']},
+  {id:'d6',name:'Жанна Ким',role:'Педиатр',exp:14,sv:['peds']},
+  {id:'d7',name:'Алия Касымова',role:'Врач УЗИ',exp:11,sv:['uzi']},
+  {id:'d8',name:'Тимур Жумабаев',role:'Стоматолог',exp:8,sv:['dent']}
+];
+const TIMES=[];for(let h=9;h<18;h++){TIMES.push(h+':00');TIMES.push(h+':30')}
+const pad=t=>t.length<5?'0'+t:t;
+const money=n=>n.toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+const ini=n=>n.split(' ').map(w=>w[0]).join('');
+const exp=n=>{const m=n%10,c=n%100;return n+(c>10&&c<20?' лет':m===1?' год':m>1&&m<5?' года':' лет')};
+
+const DAYS=[];{const d=new Date();d.setHours(0,0,0,0);while(DAYS.length<10){if(d.getDay()!==0)DAYS.push(new Date(d));d.setDate(d.getDate()+1)}}
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function busy(doc,day,t){
+  const now=new Date();
+  if(day.toDateString()===now.toDateString()){
+    const [h,m]=t.split(':').map(Number);
+    if(h*60+m<=now.getHours()*60+now.getMinutes()+30)return true;
+  }
+  return hash(doc+day.toDateString()+t)%100<36;
+}
+
+const S={step:0,service:null,doctor:null,day:0,time:null,name:'',phone:'',err:''};
+const app=document.getElementById('app');
+const svc=()=>SERVICES.find(s=>s.id===S.service);
+const doc=()=>DOCTORS.find(d=>d.id===S.doctor);
+const longDate=d=>d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+const TITLES=['Выберите услугу','Выберите врача','Выберите время'];
+const SUBS=['Запись займёт меньше минуты','Врачи, которые ведут эту услугу','Свободные окна на ближайшие дни'];
+const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const back='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function render(){
+  const st=S.step;
+  if(st===3){
+    const d=DAYS[S.day];
+    app.innerHTML=`<div class="done">
+      <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1>Вы записаны</h1>
+      <p class="lead" style="margin:6px 0 0">Напоминание придёт на ${esc(S.phone)} за сутки до приёма.</p>
+      <dl class="recap" style="margin-bottom:0">
+        <div><dt>Услуга</dt><dd>${svc().name}</dd></div>
+        <div><dt>Врач</dt><dd>${doc().name}</dd></div>
+        <div><dt>Дата</dt><dd>${longDate(d)}</dd></div>
+        <div><dt>Время</dt><dd>${pad(S.time)}</dd></div>
+        <div><dt>Стоимость</dt><dd>${money(svc().price)}</dd></div>
+      </dl>
+      <button class="cta ghost" data-a="reset" style="margin-top:16px">Новая запись</button>
+    </div>`;
+    return;
+  }
+  let body='';
+  if(st===0){
+    body=`<div class="list">`+SERVICES.map(s=>`<button class="opt" data-a="svc" data-id="${s.id}"><div class="grow"><div class="t">${s.name}</div><div class="s">${s.min} минут</div></div><div class="price">${money(s.price)}</div>${chev}</button>`).join('')+`</div>`;
+  }else if(st===1){
+    body=`<div class="list">`+DOCTORS.filter(d=>d.sv.includes(S.service)).map(d=>`<button class="opt" data-a="doc" data-id="${d.id}"><div class="ava">${ini(d.name)}</div><div class="grow"><div class="t">${d.name}</div><div class="s">${d.role} · стаж ${exp(d.exp)}</div></div>${chev}</button>`).join('')+`</div>`;
+  }else{
+    const day=DAYS[S.day];
+    const free=TIMES.filter(t=>!busy(S.doctor,day,t)).length;
+    body=`<div class="days" role="group" aria-label="День">`+DAYS.map((d,i)=>`<button class="day" data-a="day" data-i="${i}" aria-pressed="${i===S.day}"><span class="w">${d.toLocaleDateString('ru-RU',{weekday:'short'})}</span><span class="n">${d.getDate()}</span></button>`).join('')+`</div>`;
+    body+=free?`<div class="slots" role="group" aria-label="Время">`+TIMES.map(t=>`<button class="slot" data-a="time" data-t="${t}" aria-pressed="${S.time===t}" ${busy(S.doctor,day,t)?'disabled':''}>${pad(t)}</button>`).join('')+`</div><div class="legend"><span>Зачёркнуто — занято</span></div>`:`<div class="empty">На этот день свободных окон нет. Выберите другой день.</div>`;
+    if(S.time&&!busy(S.doctor,day,S.time)){
+      body+=`<div class="summary"><b>${doc().name}</b><span>${svc().name} · ${longDate(day)}, ${pad(S.time)}</span></div>
+      <div class="fields">
+        <label>Имя<input id="name" autocomplete="name" placeholder="Как к вам обращаться" value="${esc(S.name)}"></label>
+        <label>Телефон<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" value="${esc(S.phone)}"></label>
+      </div>
+      <p class="err" id="err">${S.err}</p>
+      <button class="cta" data-a="confirm">Подтвердить запись</button>`;
+    }
+  }
+  app.innerHTML=`<div class="progress">${[0,1,2].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
+    <div class="head"><button class="back" data-a="back" aria-label="Назад" ${st===0?'hidden':''}>${back}</button><h1>${TITLES[st]}</h1></div>
+    <p class="lead">${SUBS[st]}</p>${body}`;
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='svc'){S.service=b.dataset.id;const ds=DOCTORS.filter(d=>d.sv.includes(S.service));S.doctor=null;S.time=null;S.step=1;if(ds.length===1){S.doctor=ds[0].id;S.step=2}}
+  else if(a==='doc'){S.doctor=b.dataset.id;S.time=null;S.step=2}
+  else if(a==='day'){S.day=+b.dataset.i;S.time=null;S.err=''}
+  else if(a==='time'){S.time=b.dataset.t;S.err=''}
+  else if(a==='back'){S.err='';S.time=null;S.step=S.step===2&&DOCTORS.filter(d=>d.sv.includes(S.service)).length===1?0:S.step-1}
+  else if(a==='reset'){Object.assign(S,{step:0,service:null,doctor:null,day:0,time:null,err:''})}
+  else if(a==='confirm'){
+    const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim();
+    S.name=n;S.phone=p;
+    if(n.length<2){S.err='Введите имя';render();document.getElementById('name').setAttribute('aria-invalid','true');document.getElementById('name').focus();return}
+    if(p.replace(/\D/g,'').length<10){S.err='Введите номер телефона полностью';render();document.getElementById('phone').setAttribute('aria-invalid','true');document.getElementById('phone').focus();return}
+    S.err='';S.step=3;
+  }
+  render();window.scrollTo({top:0,behavior:'smooth'});
+});
+app.addEventListener('input',e=>{if(e.target.id==='name')S.name=e.target.value;if(e.target.id==='phone')S.phone=e.target.value});
+
+render();
+</script>
+</body>
+</html>
